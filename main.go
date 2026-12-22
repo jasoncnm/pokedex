@@ -1,9 +1,10 @@
 package main
 
-import (
-	"fmt"
-)
-
 func main() {
-	fmt.Print("Hello, World!")
+	cfg := config{
+		commands: getCommands(),
+		url:      "https://pokeapi.co/api/v2/location-area",
+		nextURL:  "",
+	}
+	startRepl(&cfg)
 }
