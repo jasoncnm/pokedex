@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/jasoncnm/go-pokedex-api/internal/pokeapi"
 )
 
 type cliCommand struct {
@@ -14,9 +16,10 @@ type cliCommand struct {
 }
 
 type config struct {
-	commands map[string]cliCommand
-	url      string
-	nextURL  string
+	commands      map[string]cliCommand
+	pokeApiClient pokeapi.Client
+	nextURL       *string
+	prevURL       *string
 }
 
 func cleanInput(text string) []string {
@@ -30,7 +33,7 @@ func getCommands() map[string]cliCommand {
 		"help": {
 			name:        "help",
 			description: "Display a help message",
-			callBack:    help,
+			callBack:    commandHelp,
 		},
 		"exit": {
 			name:        "exit",
@@ -39,8 +42,13 @@ func getCommands() map[string]cliCommand {
 		},
 		"map": {
 			name:        "map",
-			description: "Display names of location area",
-			callBack:    nil, // TODO: implement map callback
+			description: "Displaying the name of next 20 location areas",
+			callBack:    commandMap,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "Displaying the name of previous 20 location areas",
+			callBack:    commandMapB,
 		},
 	}
 }
@@ -60,7 +68,7 @@ func startRepl(cfg *config) {
 		if command, ok := cfg.commands[input[0]]; ok {
 			err := command.callBack(cfg)
 			if err != nil {
-				fmt.Errorf("%s: %s\n", command.name, err)
+				fmt.Printf("%s: %s\n", command.name, err)
 			}
 		} else {
 			fmt.Println("Unknown command")
