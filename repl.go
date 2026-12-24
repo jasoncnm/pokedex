@@ -12,7 +12,7 @@ import (
 type cliCommand struct {
 	name        string
 	description string
-	callBack    func(cfg *config) error
+	callBack    func(*config, ...string) error
 }
 
 type config struct {
@@ -20,6 +20,7 @@ type config struct {
 	pokeApiClient pokeapi.Client
 	nextURL       *string
 	prevURL       *string
+	caughtPokemon map[string]pokeapi.Pokemon
 }
 
 func cleanInput(text string) []string {
@@ -50,6 +51,26 @@ func getCommands() map[string]cliCommand {
 			description: "Displaying the name of previous 20 location areas",
 			callBack:    commandMapB,
 		},
+		"explore": {
+			name:        "explore <location name>",
+			description: "Display the names of all Pokémon found in the area",
+			callBack:    commandExplore,
+		},
+		"catch": {
+			name:        "catch <pokemon name>",
+			description: "Attempt to catch a Pokemon",
+			callBack:    commandCatch,
+		},
+		"inspect": {
+			name:        "inspect <pokemon name>",
+			description: "Inspect a caught pokemon",
+			callBack:    commandInspect,
+		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "List all pokemon caughted",
+			callBack:    commandPodex,
+		},
 	}
 }
 
@@ -65,10 +86,15 @@ func startRepl(cfg *config) {
 			continue
 		}
 
+		args := []string{}
+		if len(input) > 1 {
+			args = input[1:]
+		}
+
 		if command, ok := cfg.commands[input[0]]; ok {
-			err := command.callBack(cfg)
+			err := command.callBack(cfg, args...)
 			if err != nil {
-				fmt.Printf("%s: %s\n", command.name, err)
+				fmt.Printf("%s\n", err)
 			}
 		} else {
 			fmt.Println("Unknown command")

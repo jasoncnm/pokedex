@@ -5,11 +5,7 @@ import (
 	"time"
 )
 
-type cacheEntry struct {
-	createdAt time.Time
-	val       []byte
-}
-
+// PUBLIC
 type Cache struct {
 	cache map[string]cacheEntry
 	mutex *sync.Mutex
@@ -24,6 +20,29 @@ func NewCache(interval time.Duration) Cache {
 	go c.reapLoop(interval)
 
 	return c
+}
+
+func (c *Cache) Add(key string, value []byte) {
+	c.mutex.Lock()
+	defer c.mutex.Unlock()
+	entry := cacheEntry{time.Now().UTC(), value}
+	c.cache[key] = entry
+}
+
+func (c *Cache) Get(key string) ([]byte, bool) {
+	c.mutex.Lock()
+	defer c.mutex.Unlock()
+	value, ok := c.cache[key]
+	if ok {
+		return value.val, ok
+	}
+	return nil, false
+}
+
+// PRIVATE
+type cacheEntry struct {
+	createdAt time.Time
+	val       []byte
 }
 
 func (c *Cache) reap(now time.Time, last time.Duration) {
@@ -44,21 +63,4 @@ func (c *Cache) reapLoop(interval time.Duration) {
 		c.reap(time.Now(), interval)
 	}
 
-}
-
-func (c *Cache) Add(key string, value []byte) {
-	c.mutex.Lock()
-	defer c.mutex.Unlock()
-	entry := cacheEntry{time.Now().UTC(), value}
-	c.cache[key] = entry
-}
-
-func (c *Cache) Get(key string) ([]byte, bool) {
-	c.mutex.Lock()
-	defer c.mutex.Unlock()
-	value, ok := c.cache[key]
-	if ok {
-		return value.val, ok
-	}
-	return nil, false
 }

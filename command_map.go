@@ -2,7 +2,7 @@ package main
 
 import "fmt"
 
-func commandMap(cfg *config) error {
+func commandMap(cfg *config, args ...string) error {
 
 	respLocations, err := cfg.pokeApiClient.ListLocations(cfg.nextURL)
 	if err != nil {
@@ -18,7 +18,7 @@ func commandMap(cfg *config) error {
 	return nil
 }
 
-func commandMapB(cfg *config) error {
+func commandMapB(cfg *config, args ...string) error {
 
 	if cfg.prevURL == nil || *cfg.prevURL == "" {
 		return fmt.Errorf("you're on the first page")
